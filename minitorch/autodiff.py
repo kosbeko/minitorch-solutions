@@ -23,7 +23,26 @@ def central_difference(f: Any, *vals: Any, arg: int = 0, epsilon: float = 1e-6) 
         An approximation of $f'_i(x_0, \ldots, x_{n-1})$
     """
     # TODO: Implement for Task 1.1.
-    raise NotImplementedError('Need to implement for Task 1.1')
+    vals_list_plus = list(vals)
+    vals_list_minus = list(vals)
+
+    # Increment and decrement the arg-th element by epsilon
+    vals_list_plus[arg] += epsilon
+    vals_list_minus[arg] -= epsilon
+
+    # Calculate the function value at slightly increased and decreased points
+    f_plus = f(*vals_list_plus)
+    f_minus = f(*vals_list_minus)
+
+    # Return the central difference approximation of the derivative
+    return float(f_plus - f_minus) / (2.0 * epsilon)
+    # vals_list = list(vals)
+
+    # # Increment the arg-th element of vals_list by epsilon
+    # vals_list[arg] += epsilon
+    # new_list = list(vals)
+    # new_list[arg] -= epsilon
+    # return (f(*vals_list)- f(*new_list))/(2*epsilon)
 
 
 variable_count = 1

@@ -31,13 +31,25 @@ class Module:
 
     def train(self) -> None:
         "Set the mode of this module and all descendent modules to `train`."
-        # TODO: Implement for Task 0.4.
-        raise NotImplementedError('Need to implement for Task 0.4')
+        def train_helper(mod):
+            for module in self.modules():
+                module.training = True
+                module.mode = 'train'
+                train_helper(module)
+        train_helper(self)
+
 
     def eval(self) -> None:
         "Set the mode of this module and all descendent modules to `eval`."
-        # TODO: Implement for Task 0.4.
-        raise NotImplementedError('Need to implement for Task 0.4')
+        def train_helper(mod):
+            mod.training = False
+            mod.mode = 'eval'
+            for module in mod.modules():
+                module.training = False
+                module.mode = 'eval'
+                train_helper(module)
+        train_helper(self)
+
 
     def named_parameters(self) -> Sequence[Tuple[str, Parameter]]:
         """
@@ -47,13 +59,28 @@ class Module:
         Returns:
             The name and `Parameter` of each ancestor parameter.
         """
+        res = {}
+        def helper(name, node):
+            prefix = name +  "." if name else ""
+            for k, v in node._parameters.items():
+                res[prefix + k ] = v
+            for k, v in node.items():
+                helper(prefix + k, v)
+        helper("", self)
+        return res
+
+
         # TODO: Implement for Task 0.4.
         raise NotImplementedError('Need to implement for Task 0.4')
 
     def parameters(self) -> Sequence[Parameter]:
         "Enumerate over all the parameters of this module and its descendents."
         # TODO: Implement for Task 0.4.
-        raise NotImplementedError('Need to implement for Task 0.4')
+        param_list = []
+        def parameter_agg(param_list):
+            for mod in self.modules():
+                return param_list.append(module.parameters(param_list))
+        return parameter_agg(param_list)
 
     def add_parameter(self, k: str, v: Any) -> Parameter:
         """
