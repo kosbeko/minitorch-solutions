@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 from typing import Any, Iterable, List, Tuple
+from collections import defaultdict
 
 from typing_extensions import Protocol
 
@@ -80,8 +81,23 @@ def topological_sort(variable: Variable) -> Iterable[Variable]:
     Returns:
         Non-constant Variables in topological order starting from the right.
     """
+    sorted_order = []
+    visited = set()
+    def visit(var: Variable):
+        if var.is_constant():
+            return
+        if var.unique_id in visited:
+            return
+        visited.add(var.unique_id)
+        for parent in var.parents:
+            visit(parent)
+        sorted_order.append(var)
+    visit(variable)
+
     # TODO: Implement for Task 1.4.
-    raise NotImplementedError('Need to implement for Task 1.4')
+
+    return sorted_order
+
 
 
 def backpropagate(variable: Variable, deriv: Any) -> None:
@@ -96,7 +112,16 @@ def backpropagate(variable: Variable, deriv: Any) -> None:
     No return. Should write to its results to the derivative values of each leaf through `accumulate_derivative`.
     """
     # TODO: Implement for Task 1.4.
-    raise NotImplementedError('Need to implement for Task 1.4')
+    topo_sorted = reversed(topological_sort(variable))
+    ctx = defaultdict(float)
+    ctx[variable.unique_id] = deriv
+    for var in topo_sorted:
+        d_output = ctx[var.unique_id]
+        if var.is_leaf():
+            var.accumulate_derivative(d_output)
+        elif not var.is_leaf():
+            for (cur_var, value) in var.chain_rule(d_output):
+                ctx[cur_var.unique_id] += value
 
 
 @dataclass

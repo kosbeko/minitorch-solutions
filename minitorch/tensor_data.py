@@ -42,9 +42,9 @@ def index_to_position(index: Index, strides: Strides) -> int:
     Returns:
         Position in storage
     """
-
     # TODO: Implement for Task 2.1.
-    raise NotImplementedError('Need to implement for Task 2.1')
+    return sum(index * stride for index, stride in zip(index, strides))
+
 
 
 def to_index(ordinal: int, shape: Shape, out_index: OutIndex) -> None:
@@ -60,8 +60,10 @@ def to_index(ordinal: int, shape: Shape, out_index: OutIndex) -> None:
         out_index : return index corresponding to position.
 
     """
+    for i, dim in enumerate(shape):
+        out_index[i] = ordinal % dim
+        ordinal = ordinal // dim
     # TODO: Implement for Task 2.1.
-    raise NotImplementedError('Need to implement for Task 2.1')
 
 
 def broadcast_index(
@@ -83,8 +85,10 @@ def broadcast_index(
     Returns:
         None
     """
-    # TODO: Implement for Task 2.2.
-    raise NotImplementedError('Need to implement for Task 2.2')
+
+    for i in range(len(shape)):
+        out_index[i] = big_index[len(big_shape) - len(shape) + i] if shape[i] > 1 else 0
+
 
 
 def shape_broadcast(shape1: UserShape, shape2: UserShape) -> UserShape:
@@ -101,8 +105,32 @@ def shape_broadcast(shape1: UserShape, shape2: UserShape) -> UserShape:
     Raises:
         IndexingError : if cannot broadcast
     """
-    # TODO: Implement for Task 2.2.
-    raise NotImplementedError('Need to implement for Task 2.2')
+    shape1Longer = False
+    while len(shape1) != len(shape2):
+        if len(shape1) < len(shape2):
+            shape1Longer = True
+            shape1 = (1,) + shape1
+        elif len(shape2) < len(shape1):
+            shape1Longer = False
+            shape2 = (1,) + shape2
+    new_shape1 = list(shape1)
+    new_shape2 = list(shape2)
+    shape1_modified = False
+    shape2_modified = False
+    for index in range(len(shape1)):
+        if shape1[index] == 1 and shape2[index] != 1:
+            new_shape1[index] = shape2[index]
+        elif shape1[index] != 1 and shape2[index] == 1:
+            new_shape2[index] = shape1[index]
+        elif shape1[index] != 1 and shape2[index] != 1 and shape1[index] != shape2[index]:
+            raise IndexingError("dimension mismatch")
+    shape1 = tuple(new_shape1)
+    shape2 = tuple(new_shape2)
+
+    return shape1
+
+
+
 
 
 def strides_from_shape(shape: UserShape) -> UserStrides:
@@ -226,9 +254,13 @@ class TensorData:
         assert list(sorted(order)) == list(
             range(len(self.shape))
         ), f"Must give a position to each dimension. Shape: {self.shape} Order: {order}"
+        new_list = list(range(len(self.shape)))
+        for i,dim in enumerate(order):
+            new_list[i] = dim
+        strides = tuple(self.strides[i] for i in new_list)
+        return TensorData( self._storage, shape=tuple(self.shape[i] for i in new_list), strides=strides)
 
-        # TODO: Implement for Task 2.1.
-        raise NotImplementedError('Need to implement for Task 2.1')
+
 
     def to_string(self) -> str:
         s = ""
